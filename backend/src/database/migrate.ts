@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Client } from 'pg';
-import { loadConfig, loadDotEnv } from '../config/config';
+import { loadDatabaseUrl, loadDotEnv } from '../config/config';
 
 /** Carpeta db/migrations de la raíz del repositorio (vale igual desde src/ que desde dist/). */
 export const DEFAULT_MIGRATIONS_DIR = path.resolve(__dirname, '../../../db/migrations');
@@ -54,7 +54,7 @@ export async function migrate(
 
 if (require.main === module) {
   loadDotEnv();
-  migrate(loadConfig().databaseUrl, process.env.MIGRATIONS_DIR ?? DEFAULT_MIGRATIONS_DIR).catch((error) => {
+  migrate(loadDatabaseUrl(), process.env.MIGRATIONS_DIR ?? DEFAULT_MIGRATIONS_DIR).catch((error) => {
     console.error(error);
     process.exit(1);
   });

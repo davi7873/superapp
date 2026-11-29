@@ -1,7 +1,9 @@
 {
   "common": {
     "loading": "Cargando",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "offline": "Sin conexión",
+    "offlineRetrying": "Sin conexión. Lo seguimos intentando."
   },
   "auth": {
     "phone": {
