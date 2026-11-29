@@ -55,7 +55,7 @@ docs/          plan, decisiones, notas
 ```
 
 ## Estado actual
-- [ ] Semana 1: código escrito; lint, tipos, tests unitarios, e2e y compilación pasan. Falta git, CD y revisión humana.
+- [ ] Semana 1: código escrito; lint, tipos, tests unitarios, e2e y compilación pasan. Falta GitHub, CD y revisión humana.
   - [x] Decisiones de stack (`docs/DECISIONS.md`)
   - [x] Migración inicial `db/migrations/0001_inicial.sql`, adaptada a Stream
   - [x] Login por teléfono en el backend (`backend/src/auth`), con tests unitarios y e2e
@@ -65,8 +65,9 @@ docs/          plan, decisiones, notas
   - [x] `npm install`, lint, tipos, tests unitarios (18 backend + 19 app), compilación del backend y exportación web
   - [x] Expo actualizado a la SDK 58 (React Native 0.88, React 19.3, TypeScript 6 en la app). Jest 30 en ambos paquetes
   - [x] PostgreSQL en Docker, migración `0001_inicial.sql` aplicada y test e2e del login en verde
-  - [ ] Subir `package-lock.json` en el primer commit y pasar la CI a `npm ci`
-  - [ ] `git init`, primer commit y repositorio en GitHub
+  - [x] `package-lock.json` en el repositorio y CI con `npm ci`
+  - [x] `git init` y primer commit en `main`
+  - [ ] Crear el repositorio en GitHub y subir `main` (la CI se ejecutará entonces por primera vez)
   - [ ] Despliegue continuo (CD) en Scaleway (falta la cuenta)
   - [ ] Borrar `db/schema.sql` (sustituido por la migración)
   - [ ] Revisión humana del login (regla de autenticación)
