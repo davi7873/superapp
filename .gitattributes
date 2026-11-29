@@ -1,0 +1,5 @@
+# Finales de línea LF en el repositorio para todos los sistemas (la CI y Docker corren en Linux).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

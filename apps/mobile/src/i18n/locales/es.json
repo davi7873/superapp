@@ -1,0 +1,55 @@
+{
+  "common": {
+    "loading": "Cargando",
+    "continue": "Continuar"
+  },
+  "auth": {
+    "phone": {
+      "title": "Entra con tu teléfono",
+      "subtitle": "Te enviaremos un código por SMS. No necesitas contraseña.",
+      "label": "Número de teléfono",
+      "placeholder": "612 34 56 78",
+      "submit": "Enviar código"
+    },
+    "code": {
+      "title": "Introduce el código",
+      "subtitle": "Lo hemos enviado al {{phone}}.",
+      "label": "Código de 6 cifras",
+      "submit": "Entrar",
+      "resend": "Reenviar código",
+      "resendIn": "Puedes pedir otro en {{seconds}} s",
+      "changePhone": "Cambiar número"
+    },
+    "profile": {
+      "title": "¿Cómo te llamas?",
+      "subtitle": "Así te verán tus contactos.",
+      "label": "Tu nombre",
+      "submit": "Empezar"
+    }
+  },
+  "tabs": {
+    "chats": "Chats",
+    "calendar": "Calendario"
+  },
+  "chats": {
+    "emptyTitle": "Aún no tienes chats",
+    "emptyBody": "Cuando escribas a alguien, aparecerá aquí."
+  },
+  "calendar": {
+    "emptyTitle": "Tu calendario está vacío",
+    "emptyBody": "Los eventos que crees o aceptes en un chat se añadirán aquí."
+  },
+  "errors": {
+    "generic": "Algo ha fallado. Inténtalo de nuevo.",
+    "network": "No hay conexión con el servidor.",
+    "auth": {
+      "invalid_phone": "Ese número no parece válido.",
+      "too_many_requests": "Has pedido demasiados códigos. Espera un poco.",
+      "code_invalid": "El código no es correcto.",
+      "code_expired": "El código ha caducado. Pide uno nuevo.",
+      "too_many_attempts": "Demasiados intentos. Pide un código nuevo.",
+      "session_expired": "Tu sesión ha caducado. Vuelve a entrar.",
+      "unauthenticated": "Tu sesión ha caducado. Vuelve a entrar."
+    }
+  }
+}

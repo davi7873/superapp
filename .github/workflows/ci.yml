@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: superapp
+          POSTGRES_PASSWORD: superapp
+          POSTGRES_DB: superapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U superapp"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://superapp:superapp@localhost:5432/superapp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint -w backend
+      - run: npm run typecheck -w backend
+      - run: npm test -w backend
+      - run: npm run migrate -w backend
+      - run: npm run test:e2e -w backend
+      - run: npm run build -w backend
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w apps/mobile
+      - run: npm test -w apps/mobile
+      - run: npm run build:web -w apps/mobile
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: backend
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f backend/Dockerfile -t superapp-backend .
+      # CD: cuando exista la cuenta de Scaleway, publicar la imagen en su registro y desplegar desde main.

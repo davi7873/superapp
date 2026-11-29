@@ -1,0 +1,22 @@
+{
+  "name": "superapp",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "apps/mobile"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "migrate": "npm run migrate -w backend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:app": "npm run start -w apps/mobile",
+    "lint": "npm run lint -w backend",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces"
+  }
+}
