@@ -27,3 +27,12 @@ export function generateRefreshToken(): string {
 export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
+
+/**
+ * Token que sustituye a `previous` al rotar. Es determinista (HMAC con una clave del servidor) para que,
+ * si la misma renovación se repite dentro del margen, la respuesta sea idéntica sin guardar tokens en claro.
+ * Sin la clave no se puede calcular, así que conocer el token anterior no basta para obtener el siguiente.
+ */
+export function deriveRefreshToken(serverKey: string, previous: string): string {
+  return createHmac('sha256', serverKey).update(`refresh-rotation:${previous}`).digest('base64url');
+}

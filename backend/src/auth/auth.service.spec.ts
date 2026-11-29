@@ -4,9 +4,10 @@ import { loadConfig } from '../config/config';
 import { AuthRepository } from './auth.repository';
 import { AuthService, MAX_CODES_PER_HOUR } from './auth.service';
 import { SmsSender } from './sms';
-import { hashOtp, hashToken } from './tokens';
+import { deriveRefreshToken, hashOtp, hashToken } from './tokens';
+import { REFRESH_GRACE_SECONDS } from '../config/config';
 
-const config = loadConfig({});
+const config = loadConfig({ NODE_ENV: 'test' });
 const PHONE = '+34612345678';
 
 function setup() {
@@ -21,7 +22,8 @@ function setup() {
       created: true,
     }),
     storeRefreshToken: jest.fn().mockResolvedValue(undefined),
-    revokeIfValid: jest.fn(),
+    rotateRefreshToken: jest.fn(),
+    revokeForLogout: jest.fn().mockResolvedValue(undefined),
   };
   const sent: { phone: string; code: string }[] = [];
   const sms: SmsSender = {
@@ -127,16 +129,58 @@ describe('AuthService.verifyCode', () => {
 });
 
 describe('AuthService.refresh', () => {
+  const OLD = 'x'.repeat(43);
+
   it('rechaza tokens no válidos', async () => {
     const { repo, service } = setup();
-    repo.revokeIfValid.mockResolvedValue(null);
-    expect(await errorCode(service.refresh('x'.repeat(43)))).toBe('auth.session_expired');
+    repo.rotateRefreshToken.mockResolvedValue(null);
+    expect(await errorCode(service.refresh(OLD))).toBe('auth.session_expired');
   });
 
-  it('emite tokens nuevos con uno válido', async () => {
+  it('pide al repositorio rotar al sucesor derivado, con el margen de 30 s', async () => {
     const { repo, service } = setup();
-    repo.revokeIfValid.mockResolvedValue('u1');
-    const tokens = await service.refresh('x'.repeat(43));
-    expect(tokens.refreshToken).not.toBe('x'.repeat(43));
+    repo.rotateRefreshToken.mockResolvedValue({ userId: 'u1', rotatedAt: new Date() });
+    const tokens = await service.refresh(OLD);
+
+    const successor = deriveRefreshToken(config.refreshDerivationKey, OLD);
+    expect(tokens.refreshToken).toBe(successor);
+    expect(tokens.refreshToken).not.toBe(OLD);
+    expect(repo.rotateRefreshToken).toHaveBeenCalledWith(
+      hashToken(OLD),
+      hashToken(successor),
+      config.refreshTtlDays,
+      REFRESH_GRACE_SECONDS,
+    );
+    expect(REFRESH_GRACE_SECONDS).toBe(30);
+  });
+
+  it('deriva el sucesor con REFRESH_DERIVATION_KEY, no con JWT_SECRET', async () => {
+    const { repo, service } = setup();
+    repo.rotateRefreshToken.mockResolvedValue({ userId: 'u1', rotatedAt: new Date() });
+    const tokens = await service.refresh(OLD);
+    expect(tokens.refreshToken).toBe(deriveRefreshToken(config.refreshDerivationKey, OLD));
+    expect(tokens.refreshToken).not.toBe(deriveRefreshToken(config.jwtSecret, OLD));
+  });
+
+  it('repetir la renovación de la misma rotación da exactamente el mismo resultado', async () => {
+    const { repo, jwt, service } = setup();
+    const rotatedAt = new Date(Date.now() - 10_000);
+    repo.rotateRefreshToken.mockResolvedValue({ userId: 'u1', rotatedAt });
+
+    const first = await service.refresh(OLD);
+    await new Promise((r) => setTimeout(r, 1100)); // pasa al menos un segundo: el iat no puede depender del reloj
+    const second = await service.refresh(OLD);
+
+    expect(second).toEqual(first);
+    const payload = await jwt.verifyAsync<{ sub: string; iat: number; exp: number }>(first.accessToken);
+    expect(payload.sub).toBe('u1');
+    expect(payload.iat).toBe(Math.floor(rotatedAt.getTime() / 1000));
+    expect(payload.exp - payload.iat).toBe(900);
+  });
+
+  it('el cierre de sesión revoca por hash, sin guardar el token en claro', async () => {
+    const { repo, service } = setup();
+    await service.logout(OLD);
+    expect(repo.revokeForLogout).toHaveBeenCalledWith(hashToken(OLD));
   });
 });

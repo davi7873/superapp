@@ -55,7 +55,7 @@ docs/          plan, decisiones, notas
 ```
 
 ## Estado actual
-- [ ] Semana 1: código escrito; lint, tipos, tests unitarios, e2e y compilación pasan. Falta GitHub, CD y revisión humana.
+- [ ] Semana 1: código escrito; lint, tipos, tests unitarios, e2e y compilación pasan. Falta CD y revisión humana.
   - [x] Decisiones de stack (`docs/DECISIONS.md`)
   - [x] Migración inicial `db/migrations/0001_inicial.sql`, adaptada a Stream
   - [x] Login por teléfono en el backend (`backend/src/auth`), con tests unitarios y e2e
@@ -67,8 +67,21 @@ docs/          plan, decisiones, notas
   - [x] PostgreSQL en Docker, migración `0001_inicial.sql` aplicada y test e2e del login en verde
   - [x] `package-lock.json` en el repositorio y CI con `npm ci`
   - [x] `git init` y primer commit en `main`
-  - [ ] Crear el repositorio en GitHub y subir `main` (la CI se ejecutará entonces por primera vez)
+  - [x] Repositorio en GitHub (`davi7873/superapp`, privado) y primera CI en verde
   - [ ] Despliegue continuo (CD) en Scaleway (falta la cuenta)
   - [x] Borrar `db/schema.sql` (sustituido por la migración)
-  - [ ] Revisión humana del login (regla de autenticación)
+  - [x] Revisión independiente del login recibida (`docs/REVISION-LOGIN.md`). Corregidos R1 (configuración con fallo seguro), R2 (margen de 30 s al renovar la sesión, con clave propia `REFRESH_DERIVATION_KEY` y renovaciones simultáneas probadas) y R3 (sin internet no se pierde la sesión; la web no guarda el usuario), con tests
+  - [ ] Revisión humana de las correcciones R1 a R3 antes de fusionar la rama `fix/revision-login`
+
+## Pendientes de seguridad del login (de `docs/REVISION-LOGIN.md`)
+Cada uno con la semana en que debe estar hecho. No se puede desplegar para usuarios reales (semana 4) con R4, R5, R6, R7, R8 o R10 abiertos.
+- [ ] **Semana 4, antes del primer despliegue:** configurar el proxy de confianza (`trust proxy`) solo con la red del balanceador de Scaleway (R4)
+- [ ] **Semana 4, antes del primer despliegue:** fijar el algoritmo JWT (`HS256`) al firmar y verificar, y exigir HTTPS con HSTS (R10)
+- [ ] **Semana 4:** sesión de la web en cookie `httpOnly`, `Secure` y `SameSite`, con protección CSRF, en lugar de `localStorage` (R5)
+- [ ] **Semana 4:** tope diario de intentos fallidos por teléfono, con bloqueo temporal (R6)
+- [ ] **Antes de la semana 4:** protección contra el abuso de SMS: límites por IP y país, lista de países, CAPTCHA si hay señales de abuso y alertas de gasto (R7)
+- [ ] **Antes de la semana 4:** detección de reutilización de tokens de renovación, revocando toda la familia del usuario. Tiene que respetar el margen de 30 s de R2: repetir dentro del margen con el sucesor sin usar no es un robo (R8)
+- [ ] **Semana 4:** reintentar el cierre de sesión sin internet. Hoy, si no hay conexión al cerrar sesión, la app borra la sesión local pero el token de renovación sigue válido en el servidor hasta que caduca (60 días). Guardar el cierre pendiente y enviarlo al recuperar la conexión
+- [ ] **Semana 7:** tarea periódica que borre códigos y tokens caducados, con el plazo documentado para el RGPD (R9)
+
 Actualiza esta lista al terminar cada semana.

@@ -5,7 +5,7 @@
 - [ ] **Escritorio:** Tauri o Electron. Recomendación: Tauri (instalador mucho más pequeño). Se decide en la semana 6.
 - [ ] **Nombre definitivo del producto.** Provisional: `superapp` (`com.superapp.app`). Cambiar antes de la semana 4, cuando se suba la versión de pruebas a las tiendas.
 - [ ] **Encuestas:** usar las encuestas nativas de Stream o las tablas propias (`polls`). Se decide en la semana 3.
-- [ ] **Sesión en web (revisión humana):** de momento el token de renovación se guarda en `localStorage`. Antes de producción, pasar a una cookie `httpOnly` emitida por el backend.
+- [ ] **Sesión en web:** de momento el token de renovación se guarda en `localStorage`. Pasar a una cookie `httpOnly` en la semana 4 (`docs/REVISION-LOGIN.md`, R5).
 
 ## Tomadas
 
@@ -32,6 +32,7 @@
 ### 2026-11-29: Login por teléfono
 - Código de 6 cifras, válido 5 minutos, 5 intentos por código, un reenvío cada 30 s y 5 códigos por hora por teléfono. Además hay un límite por IP.
 - Solo se guarda el HMAC-SHA256 del código (con una clave `OTP_PEPPER` que no está en la base de datos) y el hash SHA-256 de los tokens de renovación.
-- Sesión: token de acceso JWT de 15 minutos y token de renovación de 60 días, que cambia en cada uso.
+- Sesión: token de acceso JWT de 15 minutos y token de renovación de 60 días, que cambia en cada uso. Repetir la misma renovación durante 30 s devuelve la misma respuesta, por si se perdió (2026-11-29, `docs/REVISION-LOGIN.md`, R2).
+- Configuración: los valores de desarrollo solo se aceptan con `NODE_ENV=development` o `test` explícito; cualquier otro valor se trata como producción (R1).
 - Los errores devuelven un `code` estable (p. ej. `auth.code_invalid`) que traduce el cliente.
-- **Requiere revisión humana antes de producción** (regla de `CLAUDE.md`). Mejora prevista: si se reutiliza un token de renovación ya revocado, cerrar todas las sesiones del usuario.
+- **Requiere revisión humana antes de producción** (regla de `CLAUDE.md`). Revisión independiente del 2026-11-29 y pendientes de seguridad en `docs/REVISION-LOGIN.md`.

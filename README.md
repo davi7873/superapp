@@ -17,12 +17,13 @@ Chat con calendario, encuestas y eventos, y una versión Empresa con clientes, c
 ## Puesta en marcha
 ```powershell
 npm install                 # instala backend y app
+copy .env.example .env      # configuración local (incluye NODE_ENV=development)
 npm run db:up               # arranca PostgreSQL y Redis en Docker
 npm run migrate             # crea las tablas
 npm run dev:backend         # API en http://localhost:3000
 npm run dev:app             # en otra terminal; pulsa w para web, o escanea el QR con Expo Go
 ```
-No hace falta crear `.env` para desarrollar: todo tiene valores por defecto. Copia `.env.example` a `.env` solo si quieres cambiar algo.
+El `.env` es obligatorio: el backend solo usa valores de desarrollo si `NODE_ENV` es `development` o `test` de forma explícita. Sin `NODE_ENV`, o con cualquier otro valor, se trata como producción y exige todas las variables.
 
 **Login en desarrollo:** el código SMS no se envía; aparece en la terminal del backend como `[solo desarrollo] Código para +34...`.
 

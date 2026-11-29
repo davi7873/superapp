@@ -1,11 +1,18 @@
 import { HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { APP_CONFIG, AppConfig } from '../config/config';
+import { APP_CONFIG, AppConfig, REFRESH_GRACE_SECONDS } from '../config/config';
 import { PublicUser, toPublicUser } from '../users/users.repository';
 import { AuthRepository } from './auth.repository';
 import { normalizePhone } from './phone';
 import { SMS_SENDER, SmsSender } from './sms';
-import { generateOtp, generateRefreshToken, hashOtp, hashToken, safeEqualHex } from './tokens';
+import {
+  deriveRefreshToken,
+  generateOtp,
+  generateRefreshToken,
+  hashOtp,
+  hashToken,
+  safeEqualHex,
+} from './tokens';
 
 export const CODE_TTL_SECONDS = 5 * 60;
 export const RESEND_INTERVAL_SECONDS = 30;
@@ -82,14 +89,30 @@ export class AuthService {
     return { ...tokens, user: toPublicUser(user), isNewUser: created };
   }
 
+  /**
+   * Rota la sesión. Repetir la misma petición durante REFRESH_GRACE_SECONDS devuelve exactamente los
+   * mismos tokens, por si la respuesta anterior no llegó a la app (docs/REVISION-LOGIN.md, R2):
+   * el token nuevo se deriva del anterior y el de acceso se firma con la hora de la rotación.
+   */
   async refresh(refreshToken: string): Promise<SessionTokens> {
-    const userId = await this.repo.revokeIfValid(hashToken(refreshToken));
-    if (!userId) throw authError('auth.session_expired', HttpStatus.UNAUTHORIZED);
-    return this.issueTokens(userId);
+    const successor = deriveRefreshToken(this.config.refreshDerivationKey, refreshToken);
+    const rotation = await this.repo.rotateRefreshToken(
+      hashToken(refreshToken),
+      hashToken(successor),
+      this.config.refreshTtlDays,
+      REFRESH_GRACE_SECONDS,
+    );
+    if (!rotation) throw authError('auth.session_expired', HttpStatus.UNAUTHORIZED);
+
+    const accessToken = await this.jwt.signAsync({
+      sub: rotation.userId,
+      iat: Math.floor(rotation.rotatedAt.getTime() / 1000),
+    });
+    return { accessToken, refreshToken: successor, expiresInSeconds: this.config.jwtAccessTtlSeconds };
   }
 
   async logout(refreshToken: string): Promise<void> {
-    await this.repo.revokeIfValid(hashToken(refreshToken));
+    await this.repo.revokeForLogout(hashToken(refreshToken));
   }
 
   private parsePhone(rawPhone: string): string {
