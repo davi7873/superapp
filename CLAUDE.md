@@ -69,6 +69,6 @@ docs/          plan, decisiones, notas
   - [x] `git init` y primer commit en `main`
   - [ ] Crear el repositorio en GitHub y subir `main` (la CI se ejecutará entonces por primera vez)
   - [ ] Despliegue continuo (CD) en Scaleway (falta la cuenta)
-  - [ ] Borrar `db/schema.sql` (sustituido por la migración)
+  - [x] Borrar `db/schema.sql` (sustituido por la migración)
   - [ ] Revisión humana del login (regla de autenticación)
 Actualiza esta lista al terminar cada semana.
